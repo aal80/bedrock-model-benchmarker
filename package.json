@@ -1,0 +1,17 @@
+{
+  "name": "bedrock-model-benchmarker",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Benchmark AWS Bedrock inference performance",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "benchmark": "node run-benchmarks.js",
+    "build-reports": "node build-reports.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.0.0",
+    "chart.js": "^4.5.1",
+    "chartjs-node-canvas": "^5.0.0"
+  }
+}

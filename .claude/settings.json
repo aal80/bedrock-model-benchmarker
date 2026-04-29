@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__aws-knowledge__aws___search_documentation"
+    ]
+  }
+}
