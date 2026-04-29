@@ -2,6 +2,16 @@
 
 A Node.js tool for benchmarking and comparing inference performance across AWS Bedrock models. Measures time to first token (TTFT), tokens per second, end-to-end latency, and error rate — then generates an HTML report with charts and an AI-written recommendation.
 
+## Report examples
+
+![](./images/example1.png)
+
+![](./images/example2.png)
+
+![](./images/example3.png)
+
+![](./images/example4.png)
+
 ## Features
 
 - Benchmarks multiple Bedrock models sequentially, each with configurable iterations and parallelism
