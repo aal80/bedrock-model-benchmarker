@@ -1,4 +1,4 @@
-import { dirname, join } from 'path';
+import { dirname, join, basename } from 'path';
 import { fileURLToPath } from 'url';
 import { BedrockModels } from './models.js';
 
@@ -27,4 +27,6 @@ export const AWS_REGION = 'us-east-1';
 
 export const ROOT_DIR = __dirname;
 export const REPORTS_DIR = join(__dirname, 'reports');
-export const AGGREGATE_REPORT_PATH = join(__dirname, 'reports', 'report.html');
+const reportBaseName = basename(PROMPT_FILE, '.txt');
+export const AGGREGATE_REPORT_PATH = join(__dirname, 'reports', `${reportBaseName}.html`);
+export const AGGREGATE_PDF_PATH = join(__dirname, 'reports', `${reportBaseName}.pdf`);

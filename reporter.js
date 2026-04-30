@@ -1,6 +1,6 @@
 import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'fs';
 import { join } from 'path';
-import { PROMPT_FILE, ITERATIONS, PARALLELISM, AWS_REGION, REPORTS_DIR, AGGREGATE_REPORT_PATH } from './config.js';
+import { PROMPT_FILE, ITERATIONS, PARALLELISM, AWS_REGION, REPORTS_DIR, AGGREGATE_REPORT_PATH, AGGREGATE_PDF_PATH } from './config.js';
 import { stats, fmt, fmtStats, fmtTokenStats } from './stats.js';
 
 export function prepareReportsDir() {
@@ -298,21 +298,20 @@ ${samples.map(({ modelId, text }) => `
 
 export function writeAggregateReport(report) {
   writeFileSync(AGGREGATE_REPORT_PATH, report, 'utf-8');
-  console.log('  → saved reports/report.html');
+  console.log(`  → saved ${AGGREGATE_REPORT_PATH}`);
 }
 
 export async function writePdfReport() {
   const { default: puppeteer } = await import('puppeteer');
-  const pdfPath = join(REPORTS_DIR, 'report.pdf');
   const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
   try {
     const page = await browser.newPage();
     await page.goto(`file://${AGGREGATE_REPORT_PATH}`, { waitUntil: 'networkidle0' });
-    await page.pdf({ path: pdfPath, format: 'A4', landscape: false, printBackground: true, margin: { top: '1cm', bottom: '1cm', left: '1cm', right: '1cm' } });
+    await page.pdf({ path: AGGREGATE_PDF_PATH, format: 'A4', landscape: false, printBackground: true, margin: { top: '1cm', bottom: '1cm', left: '1cm', right: '1cm' } });
   } finally {
     await browser.close();
   }
-  console.log('  → saved reports/report.pdf');
+  console.log(`  → saved ${AGGREGATE_PDF_PATH}`);
 }
 
 export function printModelSummary(summary) {

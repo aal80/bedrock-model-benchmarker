@@ -39,7 +39,7 @@ async function main() {
   console.log('  Generating PDF...');
   await writePdfReport();
 
-  console.log('\nDone. reports/report.html + report.pdf + charts written.');
+  console.log('\nDone. reports html and pdf writen at ./reports');
 }
 
 main().catch(err => {
