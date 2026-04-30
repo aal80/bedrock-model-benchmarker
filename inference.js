@@ -5,9 +5,11 @@ import { join } from 'path';
 import { AWS_REGION, ROOT_DIR, PARALLELISM, ITERATIONS } from './config.js';
 import { fmt } from './stats.js';
 
+const TIMEOUT = 20_000;
+
 const client = new BedrockRuntimeClient({
   region: AWS_REGION,
-  requestHandler: new NodeHttpHandler({ requestTimeout: 20_000 }),
+  requestHandler: new NodeHttpHandler({ requestTimeout: TIMEOUT, throwOnRequestTimeout: true }),
 });
 
 export function loadPrompt(filePath) {
@@ -25,18 +27,25 @@ export async function runInference(prompt, modelId) {
   let outputTokens = 0;
   let fullText = '';
 
-  const response = await client.send(command);
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUT);
 
-  for await (const event of response.stream) {
-    if (event.contentBlockDelta?.delta?.text) {
-      if (firstTokenTime === null) {
-        firstTokenTime = performance.now() - startTime;
+  try {
+    const response = await client.send(command, { abortSignal: abort.signal });
+
+    for await (const event of response.stream) {
+      if (event.contentBlockDelta?.delta?.text) {
+        if (firstTokenTime === null) {
+          firstTokenTime = performance.now() - startTime;
+        }
+        fullText += event.contentBlockDelta.delta.text;
       }
-      fullText += event.contentBlockDelta.delta.text;
+      if (event.metadata?.usage) {
+        outputTokens = event.metadata.usage.outputTokens ?? 0;
+      }
     }
-    if (event.metadata?.usage) {
-      outputTokens = event.metadata.usage.outputTokens ?? 0;
-    }
+  } finally {
+    clearTimeout(timer);
   }
 
   const e2eLatency = performance.now() - startTime;
@@ -47,6 +56,7 @@ export async function runInference(prompt, modelId) {
     firstTokenTime: firstTokenTime ?? e2eLatency,
     outputTokens,
     tokensPerSecond,
+    text: fullText,
   };
 }
 
@@ -79,6 +89,9 @@ export async function benchmarkModel(modelId, prompt, modelIndex, totalModels) {
     console.log(`Batch ${b + 1}/${batches} (${batchSize} threads, model: ${modelId}, ${modelIndex + 1}/${totalModels} models):`);
     const results = await runBatch(prompt, modelId, batchSize, b, ITERATIONS);
     allResults.push(...results);
+    
+    // Cooldown
+    if (b < batches - 1) await new Promise(r => setTimeout(r, 1000));
   }
 
   return allResults;

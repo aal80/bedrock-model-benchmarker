@@ -29,9 +29,11 @@ A Node.js tool for benchmarking and comparing inference performance across AWS B
 - Node.js 22+
 - AWS credentials configured (e.g. `~/.aws/credentials` or environment variables)
 - Bedrock model access enabled in your AWS account for the models you want to test
-- **Linux only:** `fontconfig` and at least one font package — required by the chart rendering library (Cairo). On Amazon Linux 2023:
+- **Linux only:** Chromium system dependencies — required by Puppeteer for PDF generation. 
   ```bash
-  sudo dnf install -y fontconfig dejavu-sans-fonts
+  sudo dnf install -y libX11 libXcomposite libXcursor libXdamage libXext libXi libXtst \
+    cups-libs libXScrnSaver libXrandr alsa-lib pango atk at-spi2-atk gtk3 \
+    nss libdrm mesa-libgbm xorg-x11-server-Xvfb fontconfig dejavu-sans-fonts
   ```
 
 ## Install dependencies
@@ -69,7 +71,7 @@ To change the benchmark prompt, edit [`prompts/default.txt`](prompts/default.txt
 npm start
 ```
 
-Runs inference, writes per-model JSON + Markdown, generates the HTML report and charts.
+Runs `npm run benchmark` then `npm run build-reports` in sequence.
 
 ### Option B — Two-step (useful when re-running reports without re-benchmarking)
 
@@ -90,6 +92,7 @@ All output is written to `reports/`:
 | File | Description |
 |------|-------------|
 | `report.html` | Aggregate comparison report (open in browser) |
+| `report.pdf` | PDF export of the aggregate report |
 | `model_perf.png` | Scatter chart — TTFT vs tokens/s |
 | `ttft_bar.png` | Bar chart — TTFT p90 per model |
 | `tps_bar.png` | Bar chart — tokens/s p90 per model |

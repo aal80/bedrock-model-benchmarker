@@ -11,6 +11,7 @@ async function main() {
   console.log(`Models:      ${MODEL_IDS.length}`);
   MODEL_IDS.forEach((id, i) => console.log(`  ${i + 1}. ${id}`));
   console.log(`Prompt file: ${PROMPT_FILE}`);
+  console.log(`Prompt length: ${prompt.length}`);
   console.log(`Iterations:  ${ITERATIONS} per model`);
   console.log(`Parallelism: ${PARALLELISM}`);
   console.log(`Region:      ${AWS_REGION}`);
